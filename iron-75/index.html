@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0a0e14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Iron 75">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="description" content="Iron 75 — 75-day discipline challenge tracker with crew accountability">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+  <title>Iron 75</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a0e14;
+      --bg-elev: #11161f;
+      --card: #161b22;
+      --card-hover: #1c222b;
+      --border: #2a3340;
+      --border-strong: #3a4554;
+      --accent: #e63946;
+      --accent-dim: #b02a36;
+      --gold: #f59e0b;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --blue: #38bdf8;
+      --text: #f5f5f7;
+      --text-sec: #c1c7d0;
+      --text-mut: #7d8694;
+      --shadow: 0 2px 8px rgba(0,0,0,0.4);
+      --shadow-lg: 0 8px 24px rgba(0,0,0,0.5);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --tap: 44px;
+    }
+    html, body { height: 100%; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    body { display: flex; flex-direction: column; max-width: 560px; margin: 0 auto;
+      min-height: 100vh; min-height: 100dvh; padding-bottom: env(safe-area-inset-bottom); }
+    button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+    input, textarea, select { font: inherit; color: inherit; }
+    h1, h2, h3, h4 { font-weight: 700; line-height: 1.2; }
+    a { color: var(--accent); text-decoration: none; }
+
+    #app { flex: 1; display: flex; flex-direction: column; }
+    .screen { flex: 1; padding: 16px 16px 96px; }
+    .screen.no-nav { padding-bottom: 32px; }
+
+    .app-header { position: sticky; top: 0; z-index: 10;
+      background: linear-gradient(180deg, var(--bg) 80%, transparent);
+      padding: 18px 16px 12px; display: flex; align-items: center; justify-content: space-between; }
+    .app-header h1 { font-size: 18px; letter-spacing: 0.5px; text-transform: uppercase;
+      display: flex; align-items: center; gap: 10px; }
+    .brand-mark { display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; border-radius: 8px; background: var(--accent);
+      color: #fff; font-weight: 800; font-size: 12px; }
+    .header-meta { font-size: 12px; color: var(--text-mut); display:flex; gap:8px; align-items:center; }
+    .pill { display:inline-flex; align-items:center; gap:4px; padding: 3px 8px; border-radius: 999px;
+      background: var(--bg-elev); border: 1px solid var(--border); font-size: 11px; color: var(--text-sec); }
+    .pill.warn { color: var(--gold); border-color: rgba(245,158,11,0.4); }
+
+    .tab-bar { position: fixed; bottom: 0; left: 0; right: 0; max-width: 560px; margin: 0 auto;
+      background: rgba(10,14,20,0.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); z-index: 20; }
+    .tab-btn { display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 8px 4px; color: var(--text-mut); font-size: 10px; min-height: var(--tap); border-radius: 10px; }
+    .tab-btn.active { color: var(--accent); }
+    .tab-btn:active { background: rgba(255,255,255,0.04); }
+    .tab-icon { font-size: 18px; line-height: 1; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
+    .card-title { font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase;
+      color: var(--text-mut); margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; }
+    .card-title .badge { background: var(--bg-elev); padding: 3px 8px; border-radius: 999px;
+      font-size: 10px; color: var(--text-sec); letter-spacing: 0.5px; }
+
+    .hero { background: linear-gradient(135deg, #1a1f2e 0%, #11161f 100%);
+      border: 1px solid var(--border-strong); border-radius: var(--radius);
+      padding: 20px; margin-bottom: 14px; position: relative; overflow: hidden; }
+    .hero::before { content: ''; position: absolute; right: -40px; top: -40px;
+      width: 160px; height: 160px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(230,57,70,0.18), transparent 70%); pointer-events: none; }
+    .hero-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .hero-day { font-size: 14px; color: var(--text-mut); text-transform: uppercase; letter-spacing: 1.5px; }
+    .hero-num { font-size: 56px; font-weight: 900; line-height: 1;
+      background: linear-gradient(180deg, #fff, #c1c7d0);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero-streak { display: flex; align-items: center; gap: 6px; font-size: 14px;
+      color: var(--gold); font-weight: 600; }
+    .hero-bar { margin-top: 16px; height: 8px; background: var(--bg-elev); border-radius: 999px; overflow: hidden; }
+    .hero-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); transition: width 0.4s ease; }
+    .hero-pct { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: var(--text-mut); }
+
+    .pillars { display: flex; flex-direction: column; gap: 10px; }
+    .pillar { display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      min-height: var(--tap); cursor: pointer; user-select: none; }
+    .pillar:active { background: var(--card-hover); }
+    .pillar.done { background: rgba(34,197,94,0.10); border-color: rgba(34,197,94,0.35); }
+    .pillar-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--card);
+      display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+    .pillar.done .pillar-icon { background: var(--success); color: #042b13; }
+    .pillar-body { flex: 1; }
+    .pillar-title { font-size: 14px; font-weight: 600; }
+    .pillar-sub { font-size: 12px; color: var(--text-mut); margin-top: 2px; }
+    .pillar-check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border-strong);
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+    .pillar.done .pillar-check { background: var(--success); border-color: var(--success); color: #042b13; font-weight: 900; }
+
+    .water-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .water-drop { flex: 1; min-width: 36px; height: 44px; border: 1px solid var(--border);
+      border-radius: 10px; background: var(--bg-elev); display: flex; align-items: center;
+      justify-content: center; font-size: 20px; cursor: pointer; transition: all 0.15s; }
+    .water-drop.filled { background: rgba(56,189,248,0.18); border-color: var(--blue); }
+    .water-drop:active { transform: scale(0.92); }
+    .water-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 13px; color: var(--text-sec); }
+    .water-count { font-size: 22px; font-weight: 700; color: var(--text); }
+
+    .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: var(--bg-elev); padding: 4px; border-radius: 10px; }
+    .seg-btn { padding: 10px; font-size: 13px; border-radius: 8px; color: var(--text-sec); }
+    .seg-btn.active { background: var(--card); color: var(--text); box-shadow: var(--shadow); }
+
+    .big3-list { display: flex; flex-direction: column; gap: 8px; }
+    .big3-item { display: flex; align-items: center; gap: 10px; background: var(--bg-elev);
+      border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; min-height: var(--tap); }
+    .big3-check { width: 26px; height: 26px; border-radius: 6px; border: 2px solid var(--border-strong);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer; }
+    .big3-item.done .big3-check { background: var(--success); border-color: var(--success); color: #042b13; font-weight: 900; }
+    .big3-input { flex: 1; background: transparent; border: none; outline: none; padding: 6px 4px; font-size: 14px; }
+    .big3-item.done .big3-input { text-decoration: line-through; color: var(--text-mut); }
+
+    .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+      padding: 14px; border-radius: var(--radius-sm); background: var(--accent); color: #fff;
+      font-weight: 700; font-size: 15px; min-height: var(--tap); transition: all 0.15s; }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { background: var(--bg-elev); color: var(--text-mut); cursor: not-allowed; }
+    .btn.ghost { background: var(--bg-elev); color: var(--text-sec); border: 1px solid var(--border); }
+    .btn.success { background: var(--success); color: #042b13; }
+    .btn.warn { background: var(--gold); color: #2a1a00; }
+    .btn-sm { padding: 8px 14px; font-size: 13px; min-height: 36px; width: auto; }
+
+    .setup-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px; }
+    .setup-logo { font-size: 80px; font-weight: 900; text-align: center;
+      background: linear-gradient(180deg, var(--accent), var(--gold));
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+      line-height: 1; margin-bottom: 4px; }
+    .setup-tag { text-align: center; color: var(--text-mut); font-size: 13px;
+      letter-spacing: 2px; text-transform: uppercase; margin-bottom: 32px; }
+    .field { margin-bottom: 18px; }
+    .field label { display: block; font-size: 12px; color: var(--text-sec); margin-bottom: 6px;
+      text-transform: uppercase; letter-spacing: 1px; }
+    .field input, .field textarea, .field select { width: 100%; background: var(--card);
+      border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px;
+      font-size: 15px; color: var(--text); outline: none; transition: border-color 0.15s; }
+    .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--accent); }
+    .field textarea { min-height: 80px; resize: vertical; }
+    .field .hint { font-size: 11px; color: var(--text-mut); margin-top: 4px; }
+    .stepper { display: flex; align-items: center; gap: 10px; }
+    .stepper button { width: 44px; height: 44px; border-radius: 10px; background: var(--card);
+      border: 1px solid var(--border); font-size: 20px; font-weight: 700; }
+    .stepper .stepper-val { flex: 1; text-align: center; font-size: 20px; font-weight: 700; }
+
+    .grid75 { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
+    .grid-cell { aspect-ratio: 1/1; border-radius: 5px; background: var(--bg-elev);
+      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+      font-size: 10px; color: var(--text-mut); font-weight: 600; position: relative; }
+    .grid-cell.done { background: var(--success); border-color: var(--success); color: #042b13; }
+    .grid-cell.miss { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .grid-cell.today { background: var(--gold); border-color: var(--gold); color: #2a1a00;
+      box-shadow: 0 0 0 2px rgba(245,158,11,0.3); }
+    .grid-cell.future { opacity: 0.4; }
+    .legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; font-size: 11px; color: var(--text-mut); }
+    .legend span { display: flex; align-items: center; gap: 5px; }
+    .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-box { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 12px 10px; text-align: center; }
+    .stat-val { font-size: 22px; font-weight: 800; color: var(--text); }
+    .stat-lbl { font-size: 10px; color: var(--text-mut); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+
+    .week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .week-day { aspect-ratio: 1/1.2; border-radius: 8px; background: var(--bg-elev);
+      border: 1px solid var(--border); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; font-size: 11px; color: var(--text-mut); }
+    .week-day .wd-num { font-size: 18px; font-weight: 800; color: var(--text); }
+    .week-day.done { background: rgba(34,197,94,0.18); border-color: var(--success); }
+    .week-day.done .wd-num { color: var(--success); }
+    .week-day.miss { background: rgba(239,68,68,0.18); border-color: var(--danger); }
+    .week-day.miss .wd-num { color: var(--danger); }
+    .week-day.today { background: rgba(245,158,11,0.20); border-color: var(--gold); }
+    .week-day.today .wd-num { color: var(--gold); }
+
+    .mission-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .mission { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 12px; text-align: center; cursor: pointer; transition: all 0.15s; min-height: 88px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+    .mission:active { transform: scale(0.97); }
+    .mission.done { background: rgba(245,158,11,0.15); border-color: var(--gold); }
+    .mission-emoji { font-size: 22px; }
+    .mission-title { font-size: 12px; font-weight: 600; }
+    .mission-stars { font-size: 10px; color: var(--text-mut); }
+    .mission.done .mission-stars { color: var(--gold); }
+
+    .growth-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .growth-item { display: flex; align-items: center; gap: 8px; background: var(--bg-elev);
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+    .growth-item .growth-text { flex: 1; font-size: 13px; }
+    .growth-item .x-btn { color: var(--text-mut); padding: 4px 8px; font-size: 16px; }
+    .add-row { display: flex; gap: 6px; margin-top: 8px; }
+    .add-row input { flex: 1; background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; font-size: 13px; outline: none; }
+
+    /* Feed */
+    .feed-post { background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 10px; }
+    .feed-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .feed-avatar { width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--gold));
+      display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; }
+    .feed-name { font-weight: 700; font-size: 14px; }
+    .feed-time { font-size: 11px; color: var(--text-mut); }
+    .feed-stats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .feed-chip { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 999px;
+      padding: 4px 10px; font-size: 11px; color: var(--text-sec); }
+    .feed-chip.done { color: var(--success); border-color: rgba(34,197,94,0.4); }
+
+    .reaction-row { display:flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+    .react-btn { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 999px;
+      padding: 4px 10px; font-size: 13px; display: inline-flex; align-items: center; gap: 4px; }
+    .react-btn.active { background: rgba(245,158,11,0.18); border-color: var(--gold); color: var(--gold); }
+    .react-count { font-size: 11px; color: var(--text-mut); }
+    .react-btn.active .react-count { color: var(--gold); }
+
+    .comments-section { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .comment { display: flex; gap: 8px; margin-bottom: 8px; }
+    .comment-avatar { width: 26px; height: 26px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--blue)); display: flex;
+      align-items: center; justify-content: center; font-weight: 700; color: #fff; font-size: 11px; flex-shrink: 0; }
+    .comment-body { flex: 1; background: var(--bg-elev); border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+    .comment-meta { font-size: 10px; color: var(--text-mut); margin-bottom: 2px; }
+    .comment-input-row { display: flex; gap: 6px; margin-top: 8px; }
+    .comment-input { flex:1; background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px; font-size: 13px; outline: none; }
+
+    /* Leaderboard */
+    .lb-row { display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      margin-bottom: 8px; }
+    .lb-rank { font-weight: 800; font-size: 18px; min-width: 28px; text-align: center; color: var(--text-mut); }
+    .lb-rank.gold { color: var(--gold); }
+    .lb-rank.silver { color: #c0c0c0; }
+    .lb-rank.bronze { color: #cd7f32; }
+    .lb-avatar { width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--gold)); display: flex;
+      align-items: center; justify-content: center; font-weight: 800; color: #fff; }
+    .lb-body { flex: 1; }
+    .lb-name { font-weight: 700; font-size: 14px; }
+    .lb-meta { font-size: 11px; color: var(--text-mut); margin-top: 2px; display: flex; gap: 8px; }
+    .lb-day { font-size: 22px; font-weight: 800; color: var(--gold); }
+    .lb-me { border-color: var(--accent); background: rgba(230,57,70,0.07); }
+
+    .restart-banner { background: linear-gradient(135deg, rgba(239,68,68,0.25), rgba(245,158,11,0.18));
+      border: 1px solid var(--danger); border-radius: var(--radius); padding: 14px; margin-bottom: 14px; }
+    .restart-banner h3 { color: var(--danger); font-size: 14px; margin-bottom: 6px; }
+    .restart-banner p { font-size: 13px; color: var(--text-sec); margin-bottom: 10px; }
+    .restart-actions { display: flex; gap: 8px; }
+
+    .empty { text-align: center; padding: 32px 16px; color: var(--text-mut); font-size: 14px; }
+
+    .toast { position: fixed; bottom: calc(80px + env(safe-area-inset-bottom));
+      left: 50%; transform: translateX(-50%); background: var(--card); border: 1px solid var(--border-strong);
+      padding: 10px 18px; border-radius: 999px; font-size: 13px; box-shadow: var(--shadow-lg);
+      z-index: 30; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+    .toast.show { opacity: 1; }
+    .toast.error { border-color: var(--danger); color: var(--danger); }
+
+    .muted { color: var(--text-mut); font-size: 12px; }
+    .divider { height: 1px; background: var(--border); margin: 12px 0; }
+    textarea.reflect { width: 100%; background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px; min-height: 70px; outline: none; font-size: 14px; }
+    .reflect-label { font-size: 12px; color: var(--text-sec); margin: 10px 0 4px; }
+
+    .invite-code { display: inline-block; font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      letter-spacing: 4px; background: var(--bg-elev); border: 1px solid var(--gold);
+      color: var(--gold); padding: 8px 14px; border-radius: 10px; font-weight: 800; font-size: 18px; }
+
+    .center { text-align: center; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    @media (max-width: 360px) {
+      .hero-num { font-size: 44px; }
+      .grid75 { grid-template-columns: repeat(8, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="toast" class="toast"></div>
+
+  <!-- Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script>
+  /* ============================================================
+     IRON 75 — Connected build
+     Backend: Supabase (auth + Postgres + realtime)
+     ============================================================ */
+
+  // ---- Config (replace these if you fork to your own Supabase project) ----
+  const SUPABASE_URL = 'https://xnbtecxvrwblqtrfyiwg.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_DIbhBKje7WAQcav9DGFT5w_QKCqkBUJ';
+
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+
+  const STORAGE_KEY = 'iron75_cache_v2';
+  const MISSIONS = [
+    { emoji: '🧊', title: 'Cold Shower', stars: 1 },
+    { emoji: '📵', title: 'No Phone AM', stars: 1 },
+    { emoji: '🤝', title: 'Act of Kindness', stars: 2 },
+    { emoji: '🌱', title: 'Try Something New', stars: 2 },
+    { emoji: '📞', title: 'Reach Out', stars: 1 },
+    { emoji: '🌲', title: 'Workout Outdoors', stars: 2 },
+    { emoji: '🔇', title: 'Tech-Free Hour', stars: 1 }
+  ];
+  const REACTIONS = ['🔥', '💪', '👏', '🫡'];
+
+  /* ===== App state ===== */
+  let state = {
+    session: null,
+    profile: null,
+    cohort: null,
+    members: [],         // array of profile rows in this cohort
+    days: {},            // {day_num: dayRow}
+    weeks: {},           // {week_num: weekRow}
+    posts: [],           // array of post rows for this cohort (newest first)
+    reactionsByPost: {}, // {post_id: [reaction rows]}
+    commentsByPost: {},  // {post_id: [comment rows]}
+    membersDays: {},     // {user_id: {day_num: dayRow}} for leaderboard
+    view: 'today',
+    online: navigator.onLine,
+    restartDismissed: false,
+    openComments: {},    // {post_id: true} when expanded
+  };
+  let realtimeChans = [];
+
+  function cache() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      profile: state.profile, cohort: state.cohort, days: state.days, weeks: state.weeks
+    })); } catch {}
+  }
+  function loadCache() {
+    try {
+      const c = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (c) { state.profile = c.profile; state.cohort = c.cohort; state.days = c.days || {}; state.weeks = c.weeks || {}; }
+    } catch {}
+  }
+
+  /* ===== Date helpers ===== */
+  function isoDate(d) { d = d || new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  function dateFromIso(iso) { const [y,m,d] = iso.split('-').map(Number); return new Date(y, m-1, d); }
+  function daysBetween(a, b) { return Math.round((dateFromIso(b) - dateFromIso(a)) / 86400000); }
+  function currentDayNumber(profile) {
+    profile = profile || state.profile;
+    if (!profile || !profile.start_date) return 0;
+    return daysBetween(profile.start_date, isoDate()) + 1;
+  }
+  function currentWeekNumber() { return Math.max(1, Math.ceil(currentDayNumber() / 7)); }
+  function formatLongDate(iso) {
+    return dateFromIso(iso).toLocaleDateString(undefined, { weekday:'short', month:'short', day:'numeric' });
+  }
+  function formatTime(iso) {
+    const d = new Date(iso); const now = new Date();
+    const diff = (now - d) / 1000;
+    if (diff < 60) return 'just now';
+    if (diff < 3600) return `${Math.floor(diff/60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff/3600)}h ago`;
+    return d.toLocaleDateString(undefined, { month:'short', day:'numeric' });
+  }
+  function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+  /* ===== Day calc ===== */
+  function blankDay(dayNum) {
+    const d = new Date(dateFromIso(state.profile.start_date));
+    d.setDate(d.getDate() + (dayNum - 1));
+    return {
+      day_num: dayNum, date: isoDate(d),
+      exercise1:false, exercise2:false, nutrition:false, wellness:false, wellness_type:'journal',
+      reading:false, big3:[{text:'',done:false},{text:'',done:false},{text:'',done:false}],
+      water:0, complete:false
+    };
+  }
+  function getDay(n) {
+    if (!state.days[n]) { state.days[n] = blankDay(n); }
+    return state.days[n];
+  }
+  function dayCompletionPct(d) {
+    if (!d) return 0;
+    const goal = state.profile.water_goal_cups || 8;
+    const pillars = [d.exercise1 && d.exercise2, d.nutrition, d.wellness, d.reading,
+      (d.big3 || []).every(t => t.done && t.text && t.text.trim().length > 0)];
+    const water = (d.water || 0) >= goal;
+    return Math.round((pillars.filter(Boolean).length + (water?1:0)) / 6 * 100);
+  }
+  function streakOf(daysMap, profile) {
+    const today = currentDayNumber(profile); let s = 0;
+    for (let i = today; i >= 1; i--) {
+      const d = daysMap[i]; if (d && d.complete) s++; else if (i < today) break;
+    }
+    return s;
+  }
+  function missedYesterday() {
+    const today = currentDayNumber(); if (today <= 1) return false;
+    const y = state.days[today-1]; return !y || !y.complete;
+  }
+
+  /* ===== Persistence: upsert day/week to Supabase ===== */
+  let syncTimers = {};
+  function scheduleSyncDay(n) {
+    clearTimeout(syncTimers['d'+n]);
+    syncTimers['d'+n] = setTimeout(() => syncDay(n), 400);
+  }
+  async function syncDay(n) {
+    if (!state.session) return;
+    const d = state.days[n]; if (!d) return;
+    const row = { ...d, user_id: state.session.user.id };
+    delete row.id; // let DB keep its own
+    const { error } = await sb.from('days').upsert(row, { onConflict: 'user_id,day_num' });
+    if (error) console.warn('syncDay', error.message);
+  }
+  function scheduleSyncWeek(n) {
+    clearTimeout(syncTimers['w'+n]);
+    syncTimers['w'+n] = setTimeout(() => syncWeek(n), 600);
+  }
+  async function syncWeek(n) {
+    if (!state.session) return;
+    const w = state.weeks[n]; if (!w) return;
+    const row = { ...w, user_id: state.session.user.id };
+    delete row.id;
+    const { error } = await sb.from('weeks').upsert(row, { onConflict: 'user_id,week_num' });
+    if (error) console.warn('syncWeek', error.message);
+  }
+  async function syncProfile(patch) {
+    if (!state.session) return;
+    const { data, error } = await sb.from('profiles').update(patch).eq('id', state.session.user.id).select().single();
+    if (!error && data) state.profile = data;
+    cache();
+  }
+
+  /* ===== Loading from cloud ===== */
+  async function loadProfile() {
+    const { data, error } = await sb.from('profiles').select('*').eq('id', state.session.user.id).maybeSingle();
+    if (error) { console.warn(error); return null; }
+    state.profile = data;
+    return data;
+  }
+  async function loadCohort() {
+    if (!state.profile || !state.profile.active_cohort_id) { state.cohort = null; return; }
+    const { data } = await sb.from('cohorts').select('*').eq('id', state.profile.active_cohort_id).maybeSingle();
+    state.cohort = data || null;
+  }
+  async function loadMembers() {
+    if (!state.cohort) { state.members = []; return; }
+    const { data } = await sb.from('cohort_members')
+      .select('user_id, joined_at, profiles:profiles!cohort_members_user_id_fkey(id, callsign, start_date)')
+      .eq('cohort_id', state.cohort.id);
+    state.members = (data || []).map(r => ({ ...r.profiles, joined_at: r.joined_at }));
+  }
+  async function loadMyDays() {
+    const { data } = await sb.from('days').select('*').eq('user_id', state.session.user.id);
+    state.days = {};
+    (data || []).forEach(d => state.days[d.day_num] = d);
+  }
+  async function loadMyWeeks() {
+    const { data } = await sb.from('weeks').select('*').eq('user_id', state.session.user.id);
+    state.weeks = {};
+    (data || []).forEach(w => state.weeks[w.week_num] = w);
+  }
+  async function loadMembersDays() {
+    if (!state.cohort) { state.membersDays = {}; return; }
+    const ids = state.members.map(m => m.id);
+    if (!ids.length) { state.membersDays = {}; return; }
+    const { data } = await sb.from('days').select('user_id, day_num, complete').in('user_id', ids);
+    const out = {};
+    ids.forEach(id => out[id] = {});
+    (data || []).forEach(d => { (out[d.user_id] = out[d.user_id] || {})[d.day_num] = d; });
+    state.membersDays = out;
+  }
+  async function loadPosts() {
+    if (!state.cohort) { state.posts = []; return; }
+    const { data } = await sb.from('posts')
+      .select('*, profiles:profiles!posts_user_id_fkey(callsign)')
+      .eq('cohort_id', state.cohort.id)
+      .order('created_at', { ascending: false })
+      .limit(50);
+    state.posts = data || [];
+    await loadReactionsAndComments();
+  }
+  async function loadReactionsAndComments() {
+    const postIds = state.posts.map(p => p.id);
+    state.reactionsByPost = {}; state.commentsByPost = {};
+    if (!postIds.length) return;
+    const [r, c] = await Promise.all([
+      sb.from('reactions').select('*').in('post_id', postIds),
+      sb.from('comments').select('*, profiles:profiles!comments_user_id_fkey(callsign)').in('post_id', postIds).order('created_at')
+    ]);
+    (r.data || []).forEach(row => (state.reactionsByPost[row.post_id] = state.reactionsByPost[row.post_id] || []).push(row));
+    (c.data || []).forEach(row => (state.commentsByPost[row.post_id] = state.commentsByPost[row.post_id] || []).push(row));
+  }
+
+  async function loadEverything() {
+    await loadProfile();
+    if (!state.profile) return;
+    await loadCohort();
+    if (state.cohort) {
+      await Promise.all([loadMyDays(), loadMyWeeks(), loadMembers()]);
+      await Promise.all([loadMembersDays(), loadPosts()]);
+      subscribeRealtime();
+    } else {
+      await Promise.all([loadMyDays(), loadMyWeeks()]);
+    }
+    cache();
+  }
+
+  /* ===== Realtime ===== */
+  function unsubscribeAll() {
+    realtimeChans.forEach(ch => sb.removeChannel(ch));
+    realtimeChans = [];
+  }
+  function subscribeRealtime() {
+    unsubscribeAll();
+    if (!state.cohort) return;
+    const ch1 = sb.channel('cohort:' + state.cohort.id)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'posts', filter: `cohort_id=eq.${state.cohort.id}` },
+        async () => { await loadPosts(); render(); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'reactions' },
+        async () => { await loadReactionsAndComments(); render(); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'comments' },
+        async () => { await loadReactionsAndComments(); render(); })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'days' },
+        async (payload) => {
+          const r = payload.new;
+          if (r.user_id === state.session.user.id) return; // own updates handled locally
+          (state.membersDays[r.user_id] = state.membersDays[r.user_id] || {})[r.day_num] = r;
+          if (state.view === 'leaderboard') render();
+        })
+      .subscribe();
+    realtimeChans.push(ch1);
+  }
+
+  /* ===== Auth flow ===== */
+  async function sendMagicLink(email) {
+    const { error } = await sb.auth.signInWithOtp({
+      email,
+      options: { emailRedirectTo: window.location.origin + window.location.pathname }
+    });
+    if (error) { toast(error.message, true); return false; }
+    return true;
+  }
+  async function signOut() {
+    await sb.auth.signOut();
+    state.session = null; state.profile = null; state.cohort = null;
+    state.days = {}; state.weeks = {}; state.posts = [];
+    unsubscribeAll();
+    localStorage.removeItem(STORAGE_KEY);
+    render();
+  }
+
+  /* ===== Screens ===== */
+  function renderAuth() {
+    document.getElementById('app').innerHTML = `
+      <div class="setup-wrap">
+        <div class="setup-logo">75</div>
+        <div class="setup-tag">Iron 75 · Forge Discipline</div>
+        <div class="card" id="auth-card">
+          <h2 style="font-size:18px;margin-bottom:6px">Sign in</h2>
+          <p class="muted" style="margin-bottom:14px">Get a one-tap login link emailed to you. No password needed.</p>
+          <div class="field">
+            <label>Email</label>
+            <input id="auth-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" />
+          </div>
+          <button class="btn" onclick="handleSignIn()">Send Magic Link</button>
+        </div>
+        <p class="muted center">Your progress syncs across devices. Your crew sees your check-ins.</p>
+      </div>
+    `;
+  }
+
+  function renderMagicSent(email) {
+    document.getElementById('app').innerHTML = `
+      <div class="setup-wrap">
+        <div class="setup-logo" style="font-size:48px">📬</div>
+        <div class="setup-tag">Check your inbox</div>
+        <div class="card center">
+          <p>We just emailed a sign-in link to <strong>${escapeHtml(email)}</strong>.</p>
+          <p class="muted" style="margin-top:8px">Tap the link on this device to finish signing in.</p>
+        </div>
+        <button class="btn ghost" onclick="renderAuth()">Use a different email</button>
+      </div>
+    `;
+  }
+
+  function renderProfileSetup() {
+    document.getElementById('app').innerHTML = `
+      <div class="setup-wrap">
+        <div class="setup-logo">75</div>
+        <div class="setup-tag">Build your profile</div>
+        <div class="field">
+          <label>Callsign</label>
+          <input id="s-callsign" placeholder="e.g. Iron Hand" maxlength="20" value="${escapeHtml(state.profile?.callsign?.startsWith('Recruit-') ? '' : (state.profile?.callsign || ''))}" />
+          <div class="hint">Shown to your crew in the feed and leaderboard.</div>
+        </div>
+        <div class="field">
+          <label>Nutrition Plan</label>
+          <textarea id="s-nutrition" placeholder="e.g. Whole foods, no sugar, no alcohol">${escapeHtml(state.profile?.nutrition_plan || '')}</textarea>
+        </div>
+        <div class="field">
+          <label>Daily Water Goal (cups)</label>
+          <div class="stepper">
+            <button onclick="adjustWaterGoal(-1)">−</button>
+            <div class="stepper-val" id="s-water">${state.profile?.water_goal_cups || 8}</div>
+            <button onclick="adjustWaterGoal(1)">+</button>
+          </div>
+        </div>
+        <button class="btn" onclick="saveProfileSetup()">Continue</button>
+        <div style="height:12px"></div>
+        <button class="btn ghost" onclick="signOut()">Sign out</button>
+      </div>
+    `;
+  }
+
+  function renderCohortSetup() {
+    document.getElementById('app').innerHTML = `
+      <div class="setup-wrap">
+        <div class="setup-logo" style="font-size:60px">⚔️</div>
+        <div class="setup-tag">Join your crew</div>
+        <div class="card">
+          <div class="card-title">Have an invite code?</div>
+          <div class="field">
+            <input id="cohort-code" placeholder="ABC123" maxlength="6" style="text-transform:uppercase;letter-spacing:6px;text-align:center;font-weight:800" />
+          </div>
+          <button class="btn" onclick="handleJoinCohort()">Join Cohort</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Or start a new one</div>
+          <div class="field">
+            <input id="cohort-name" placeholder="e.g. Spring 2026 Crew" maxlength="40" />
+          </div>
+          <button class="btn warn" onclick="handleCreateCohort()">Create Cohort</button>
+        </div>
+        <button class="btn ghost" onclick="signOut()">Sign out</button>
+      </div>
+    `;
+  }
+
+  function renderStartDateSetup() {
+    document.getElementById('app').innerHTML = `
+      <div class="setup-wrap">
+        <div class="setup-logo" style="font-size:60px">🚦</div>
+        <div class="setup-tag">When do you start?</div>
+        <div class="card">
+          <p style="margin-bottom:12px">Your 75-day clock starts on this date. Most people pick today.</p>
+          <div class="field">
+            <label>Start Date</label>
+            <input id="start-date" type="date" value="${isoDate()}" />
+          </div>
+          <button class="btn" onclick="handleStartChallenge()">Begin Day 1</button>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ===== Today ===== */
+  function renderToday() {
+    const dayNum = currentDayNumber();
+    if (dayNum < 1) {
+      return `<div class="card center"><p>Your start date is in the future (${escapeHtml(state.profile.start_date)}). Hold tight.</p></div>`;
+    }
+    if (dayNum > 75) return renderComplete();
+    const day = getDay(dayNum);
+    const pct = dayCompletionPct(day);
+    const showRestart = missedYesterday() && !state.restartDismissed && !day.complete;
+    const waterGoal = state.profile.water_goal_cups || 8;
+    const water = day.water || 0;
+
+    return `
+      ${showRestart ? `
+        <div class="restart-banner">
+          <h3>⚠ Day missed — Iron 75 requires Day 1 restart</h3>
+          <p>The rule of the challenge: 100% of the pillars every day. Miss one, reset.</p>
+          <div class="restart-actions">
+            <button class="btn warn btn-sm" onclick="restartChallenge()">Reset to Day 1</button>
+            <button class="btn ghost btn-sm" onclick="dismissRestart()">Continue Anyway</button>
+          </div>
+        </div>` : ''}
+
+      <div class="hero">
+        <div class="hero-row">
+          <div>
+            <div class="hero-day">Day</div>
+            <div class="hero-num">${dayNum}<span style="font-size:20px;color:var(--text-mut)">/75</span></div>
+          </div>
+          <div style="text-align:right">
+            <div class="hero-streak">🔥 ${streakOf(state.days, state.profile)} streak</div>
+            <div class="muted" style="margin-top:4px">${formatLongDate(day.date)}</div>
+          </div>
+        </div>
+        <div class="hero-bar"><div class="hero-bar-fill" style="width:${pct}%"></div></div>
+        <div class="hero-pct"><span>${pct}% today</span><span>${day.complete ? '✓ Day complete' : (pct >= 80 ? 'Ready to lock in' : 'Keep going')}</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Daily Pillars <span class="badge">5</span></div>
+        <div class="pillars">
+          ${pillarRow('exercise', '💪', 'Two Workouts', '45 min each · one outdoors', day.exercise1 && day.exercise2, day, 'toggleExercise')}
+          ${pillarRow('nutrition', '🥗', 'Nutrition Plan', state.profile.nutrition_plan || '', day.nutrition, day, 'togglePillar')}
+          ${pillarRow('wellness', '🧘', 'Mental Wellness', wellnessSubtitle(day), day.wellness, day, 'togglePillar')}
+          ${pillarRow('reading', '📖', '10 Pages', 'Non-fiction · physical book preferred', day.reading, day, 'togglePillar')}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Mental Wellness Type</div>
+        <div class="seg">
+          ${segBtn('journal', '📓 Journal', day.wellness_type)}
+          ${segBtn('meditate', '🧘 Meditate', day.wellness_type)}
+          ${segBtn('breathwork', '💨 Breathwork', day.wellness_type)}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Big 3 <span class="badge">${day.big3.filter(t => t.done && t.text).length}/3</span></div>
+        <div class="big3-list">
+          ${day.big3.map((t, i) => `
+            <div class="big3-item ${t.done && t.text ? 'done' : ''}">
+              <div class="big3-check" onclick="toggleBig3(${i})">${t.done ? '✓' : ''}</div>
+              <input class="big3-input" placeholder="Top task #${i+1}" value="${escapeHtml(t.text)}" oninput="setBig3Text(${i}, this.value)" />
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Water <span class="badge">${water}/${waterGoal} cups</span></div>
+        <div class="water-row">
+          ${Array.from({length: waterGoal}, (_, i) => `
+            <div class="water-drop ${i < water ? 'filled' : ''}" onclick="setWater(${i+1})">💧</div>
+          `).join('')}
+        </div>
+        <div class="water-meta">
+          <span class="water-count">${water}</span>
+          <button class="btn ghost btn-sm" onclick="setWater(0)">Reset</button>
+        </div>
+      </div>
+
+      <button class="btn ${day.complete ? 'success' : ''}" ${pct < 80 || day.complete ? 'disabled' : ''} onclick="markDayComplete()">
+        ${day.complete ? '✓ Day Locked In' : (pct >= 80 ? '🔒 Mark Day Complete' : `${80-pct}% more to unlock`)}
+      </button>
+    `;
+  }
+  function pillarRow(key, icon, title, sub, done, day, fn) {
+    return `
+      <div class="pillar ${done ? 'done' : ''}" onclick="${fn}('${key}')">
+        <div class="pillar-icon">${icon}</div>
+        <div class="pillar-body">
+          <div class="pillar-title">${title}</div>
+          <div class="pillar-sub">${escapeHtml(sub)}</div>
+        </div>
+        <div class="pillar-check">${done ? '✓' : ''}</div>
+      </div>`;
+  }
+  function segBtn(v, l, c) { return `<button class="seg-btn ${c===v?'active':''}" onclick="setWellnessType('${v}')">${l}</button>`; }
+  function wellnessSubtitle(d) { return { journal:'Journal entry', meditate:'Meditation session', breathwork:'Breathwork session' }[d.wellness_type] || 'Pick a practice'; }
+
+  /* ===== Today actions ===== */
+  function togglePillar(key) {
+    const d = getDay(currentDayNumber()); d[key] = !d[key];
+    cache(); scheduleSyncDay(d.day_num); render();
+  }
+  function toggleExercise() {
+    const d = getDay(currentDayNumber());
+    if (!d.exercise1) d.exercise1 = true;
+    else if (!d.exercise2) d.exercise2 = true;
+    else { d.exercise1 = false; d.exercise2 = false; }
+    cache(); scheduleSyncDay(d.day_num); render();
+  }
+  function setWellnessType(t) {
+    const d = getDay(currentDayNumber()); d.wellness_type = t;
+    cache(); scheduleSyncDay(d.day_num); render();
+  }
+  function toggleBig3(i) {
+    const d = getDay(currentDayNumber()); d.big3[i].done = !d.big3[i].done;
+    cache(); scheduleSyncDay(d.day_num); render();
+  }
+  function setBig3Text(i, v) {
+    const d = getDay(currentDayNumber()); d.big3[i].text = v;
+    cache(); scheduleSyncDay(d.day_num);
+  }
+  function setWater(n) {
+    const d = getDay(currentDayNumber()); const g = state.profile.water_goal_cups || 8;
+    d.water = Math.max(0, Math.min(g, n === d.water ? n-1 : n));
+    cache(); scheduleSyncDay(d.day_num); render();
+  }
+  function markDayComplete() {
+    const d = getDay(currentDayNumber());
+    if (dayCompletionPct(d) < 80) return toast('Need 80%+ to lock in');
+    d.complete = true; cache(); scheduleSyncDay(d.day_num); toast('🔥 Day locked in'); render();
+  }
+  function dismissRestart() { state.restartDismissed = true; render(); }
+  async function restartChallenge() {
+    if (!confirm('Reset to Day 1? Your old progress remains in the database but the clock restarts.')) return;
+    await sb.from('days').delete().eq('user_id', state.session.user.id);
+    await sb.from('weeks').delete().eq('user_id', state.session.user.id);
+    state.days = {}; state.weeks = {}; state.restartDismissed = false;
+    await syncProfile({ start_date: isoDate() });
+    await loadEverything();
+    toast('Reset to Day 1'); render();
+  }
+
+  /* ===== Progress ===== */
+  function renderProgress() {
+    const today = currentDayNumber();
+    const cells = [];
+    for (let i = 1; i <= 75; i++) {
+      const d = state.days[i]; let cls = '';
+      if (i === today && (!d || !d.complete)) cls = 'today';
+      else if (d && d.complete) cls = 'done';
+      else if (i < today) cls = 'miss';
+      else cls = 'future';
+      cells.push(`<div class="grid-cell ${cls}">${i}</div>`);
+    }
+    const ws = Math.max(1, today - 3), we = Math.min(75, ws + 6);
+    const weekCells = [];
+    for (let i = ws; i <= we; i++) {
+      const d = state.days[i]; let cls = '', lbl = '';
+      if (i === today) { cls = 'today'; lbl = 'TODAY'; }
+      else if (d && d.complete) { cls = 'done'; lbl = '✓'; }
+      else if (i < today) { cls = 'miss'; lbl = '✗'; }
+      weekCells.push(`<div class="week-day ${cls}"><div class="wd-num">${i}</div><div>${lbl}</div></div>`);
+    }
+    const done = Object.values(state.days).filter(d => d.complete).length;
+    const water = Object.values(state.days).reduce((s,d) => s + (d.water||0), 0);
+    return `
+      <div class="card">
+        <div class="card-title">Current Week</div>
+        <div class="week-strip">${weekCells.join('')}</div>
+      </div>
+      <div class="card">
+        <div class="card-title">All Time</div>
+        <div class="stats-grid">
+          <div class="stat-box"><div class="stat-val">${done}</div><div class="stat-lbl">Days Won</div></div>
+          <div class="stat-box"><div class="stat-val">${streakOf(state.days, state.profile)}</div><div class="stat-lbl">Streak</div></div>
+          <div class="stat-box"><div class="stat-val">${water}</div><div class="stat-lbl">Cups Water</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">75-Day Grid <span class="badge">${done}/75</span></div>
+        <div class="grid75">${cells.join('')}</div>
+        <div class="legend">
+          <span><i style="background:var(--success)"></i>Done</span>
+          <span><i style="background:var(--danger)"></i>Missed</span>
+          <span><i style="background:var(--gold)"></i>Today</span>
+          <span><i style="background:var(--bg-elev);border:1px solid var(--border)"></i>Future</span>
+        </div>
+      </div>
+    `;
+  }
+  function renderComplete() {
+    const done = Object.values(state.days).filter(d => d.complete).length;
+    return `<div class="hero" style="text-align:center;padding:32px 20px">
+      <div style="font-size:60px;margin-bottom:8px">🏆</div>
+      <div class="hero-num" style="font-size:48px">DONE</div>
+      <div style="color:var(--text-sec);margin-top:8px">You completed Iron 75.</div>
+      <div style="margin-top:16px;color:var(--text-mut);font-size:13px">${done} of 75 days locked in.</div>
+      <div style="margin-top:20px">
+        <button class="btn warn" onclick="restartChallenge()">Start Another 75</button>
+      </div>
+    </div>`;
+  }
+
+  /* ===== Weekly ===== */
+  function getWeek(n) {
+    if (!state.weeks[n]) {
+      state.weeks[n] = { week_num: n, challenge_workout: '', growth: [], reflection: {wins:'',challenges:'',learnings:'',nextWeek:''}, missions: MISSIONS.map(()=>false) };
+    }
+    return state.weeks[n];
+  }
+  function renderWeekly() {
+    const wn = currentWeekNumber();
+    const w = getWeek(wn);
+    const stars = Object.values(state.weeks).reduce((s,wk) =>
+      s + (wk.missions || []).reduce((a,b,i) => a + (b ? MISSIONS[i].stars : 0), 0), 0);
+    return `
+      <div class="card"><div class="card-title">Week ${wn} of 11</div>
+        <div class="muted">Each week: a challenge workout, growth goals, Sunday reflection.</div></div>
+      <div class="card">
+        <div class="card-title">Challenge Workout</div>
+        <textarea class="reflect" placeholder="Log this week's signature workout..." oninput="setWeek('challenge_workout', this.value)">${escapeHtml(w.challenge_workout)}</textarea>
+      </div>
+      <div class="card">
+        <div class="card-title">Personal Growth Actions</div>
+        <div class="muted">Outside your daily pillars — courses, calls, projects.</div>
+        <div class="growth-list">
+          ${(w.growth||[]).map((g,i) => `<div class="growth-item"><span class="growth-text">${escapeHtml(g)}</span><button class="x-btn" onclick="removeGrowth(${i})">×</button></div>`).join('')}
+        </div>
+        <div class="add-row">
+          <input id="growth-input" placeholder="Add a growth action..." />
+          <button class="btn btn-sm" onclick="addGrowth()">Add</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Sunday Reflection</div>
+        <div class="reflect-label">Wins this week</div>
+        <textarea class="reflect" oninput="setReflect('wins', this.value)">${escapeHtml(w.reflection.wins)}</textarea>
+        <div class="reflect-label">Challenges faced</div>
+        <textarea class="reflect" oninput="setReflect('challenges', this.value)">${escapeHtml(w.reflection.challenges)}</textarea>
+        <div class="reflect-label">What I learned</div>
+        <textarea class="reflect" oninput="setReflect('learnings', this.value)">${escapeHtml(w.reflection.learnings)}</textarea>
+        <div class="reflect-label">Focus for next week</div>
+        <textarea class="reflect" oninput="setReflect('nextWeek', this.value)">${escapeHtml(w.reflection.nextWeek)}</textarea>
+      </div>
+      <div class="card">
+        <div class="card-title">Bonus Missions <span class="badge">⭐ ${stars} all-time</span></div>
+        <div class="mission-grid">
+          ${MISSIONS.map((m,i) => `
+            <div class="mission ${w.missions[i]?'done':''}" onclick="toggleMission(${i})">
+              <div class="mission-emoji">${m.emoji}</div>
+              <div class="mission-title">${m.title}</div>
+              <div class="mission-stars">${'⭐'.repeat(m.stars)} ${w.missions[i]?'Earned':''}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    `;
+  }
+  function setWeek(field, v) { const w = getWeek(currentWeekNumber()); w[field] = v; scheduleSyncWeek(w.week_num); }
+  function setReflect(field, v) { const w = getWeek(currentWeekNumber()); w.reflection[field] = v; scheduleSyncWeek(w.week_num); }
+  function addGrowth() {
+    const i = document.getElementById('growth-input'); const v = i.value.trim(); if(!v)return;
+    const w = getWeek(currentWeekNumber()); (w.growth = w.growth || []).push(v); scheduleSyncWeek(w.week_num); render();
+  }
+  function removeGrowth(idx) {
+    const w = getWeek(currentWeekNumber()); w.growth.splice(idx, 1); scheduleSyncWeek(w.week_num); render();
+  }
+  function toggleMission(i) {
+    const w = getWeek(currentWeekNumber()); w.missions[i] = !w.missions[i]; scheduleSyncWeek(w.week_num); render();
+  }
+
+  /* ===== Leaderboard ===== */
+  function renderLeaderboard() {
+    if (!state.cohort) return `<div class="empty">Join a cohort to see the leaderboard.</div>`;
+    const rows = state.members.map(m => {
+      const days = state.membersDays[m.id] || {};
+      const won = Object.values(days).filter(d => d.complete).length;
+      const today = currentDayNumber(m);
+      return { m, won, today, streak: streakOf(days, m) };
+    });
+    rows.sort((a,b) => b.won - a.won || b.streak - a.streak);
+
+    return `
+      <div class="card">
+        <div class="card-title">${escapeHtml(state.cohort.name)} <span class="badge">${state.members.length} members</span></div>
+        <div class="row-between">
+          <span class="muted">Invite code</span>
+          <span class="invite-code">${escapeHtml(state.cohort.invite_code)}</span>
+        </div>
+        <div style="height:8px"></div>
+        <button class="btn ghost btn-sm" onclick="copyInvite()">Copy invite</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Leaderboard <span class="badge">Live</span></div>
+        ${rows.map((r, i) => `
+          <div class="lb-row ${r.m.id === state.session.user.id ? 'lb-me' : ''}">
+            <div class="lb-rank ${i===0?'gold':i===1?'silver':i===2?'bronze':''}">${i+1}</div>
+            <div class="lb-avatar">${escapeHtml((r.m.callsign||'?').charAt(0).toUpperCase())}</div>
+            <div class="lb-body">
+              <div class="lb-name">${escapeHtml(r.m.callsign)}${r.m.id === state.session.user.id ? ' <span class="pill">you</span>' : ''}</div>
+              <div class="lb-meta">
+                <span>🔥 ${r.streak} streak</span>
+                <span>📅 day ${Math.max(0, Math.min(75, r.today))}</span>
+              </div>
+            </div>
+            <div class="lb-day">${r.won}</div>
+          </div>`).join('')}
+      </div>
+    `;
+  }
+  function copyInvite() {
+    navigator.clipboard.writeText(state.cohort.invite_code).then(() => toast('Invite copied'));
+  }
+
+  /* ===== Feed ===== */
+  function renderFeed() {
+    if (!state.cohort) return `<div class="empty">Join a cohort to see the feed.</div>`;
+    return `
+      <div class="card">
+        <div class="card-title">Post Today's Check-In</div>
+        <div class="muted">Share where you're at with the crew. Tap below to post a snapshot.</div>
+        <div style="height:10px"></div>
+        <button class="btn" onclick="postCheckIn()">📣 Post Today's Check-In</button>
+      </div>
+
+      ${(state.posts.length === 0) ? `
+        <div class="empty">No posts yet. Be first to check in.</div>
+      ` : state.posts.map(p => renderPost(p)).join('')}
+    `;
+  }
+  function renderPost(p) {
+    const reactions = state.reactionsByPost[p.id] || [];
+    const comments = state.commentsByPost[p.id] || [];
+    const reactionCounts = {};
+    reactions.forEach(r => reactionCounts[r.emoji] = (reactionCounts[r.emoji] || 0) + 1);
+    const myReactions = new Set(reactions.filter(r => r.user_id === state.session.user.id).map(r => r.emoji));
+    const open = state.openComments[p.id];
+
+    const snap = p.snapshot || {};
+    return `
+      <div class="feed-post">
+        <div class="feed-head">
+          <div class="feed-avatar">${escapeHtml((p.profiles?.callsign || '?').charAt(0).toUpperCase())}</div>
+          <div style="flex:1">
+            <div class="feed-name">${escapeHtml(p.profiles?.callsign || '—')}</div>
+            <div class="feed-time">Day ${p.day_num} · ${p.pct}% · ${formatTime(p.created_at)}</div>
+          </div>
+          ${p.user_id === state.session.user.id ? `<button class="x-btn" style="color:var(--text-mut);font-size:18px" onclick="deletePost('${p.id}')">×</button>` : ''}
+        </div>
+        <div class="feed-stats">
+          ${chip('Workouts', snap.workouts, snap.workoutsDone)}
+          ${chip('Nutrition', '', snap.nutrition)}
+          ${chip('Wellness', snap.wellnessType, snap.wellness)}
+          ${chip('Reading', '', snap.reading)}
+          ${chip('Big 3', `${snap.big3Done||0}/3`, snap.big3Done === 3)}
+          ${chip('Water', `${snap.water||0}/${snap.waterGoal||0}`, (snap.water||0) >= (snap.waterGoal||0))}
+        </div>
+        <div class="reaction-row">
+          ${REACTIONS.map(e => `
+            <button class="react-btn ${myReactions.has(e)?'active':''}" onclick="toggleReaction('${p.id}','${e}')">
+              <span>${e}</span><span class="react-count">${reactionCounts[e] || 0}</span>
+            </button>`).join('')}
+          <button class="react-btn" onclick="toggleComments('${p.id}')">💬 <span class="react-count">${comments.length}</span></button>
+        </div>
+        ${open ? `
+          <div class="comments-section">
+            ${comments.map(c => `
+              <div class="comment">
+                <div class="comment-avatar">${escapeHtml((c.profiles?.callsign||'?').charAt(0).toUpperCase())}</div>
+                <div class="comment-body">
+                  <div class="comment-meta">${escapeHtml(c.profiles?.callsign || '—')} · ${formatTime(c.created_at)}</div>
+                  ${escapeHtml(c.body)}
+                  ${c.user_id === state.session.user.id ? `<button class="x-btn" style="float:right;color:var(--text-mut)" onclick="deleteComment('${c.id}')">×</button>` : ''}
+                </div>
+              </div>`).join('')}
+            <div class="comment-input-row">
+              <input class="comment-input" id="cinput-${p.id}" placeholder="Add a comment..." onkeydown="if(event.key==='Enter') submitComment('${p.id}')" />
+              <button class="btn btn-sm" onclick="submitComment('${p.id}')">Post</button>
+            </div>
+          </div>` : ''}
+      </div>
+    `;
+  }
+  function chip(l, v, done) {
+    return `<span class="feed-chip ${done?'done':''}">${done?'✓ ':''}${l}${v?' · '+escapeHtml(String(v)):''}</span>`;
+  }
+
+  async function postCheckIn() {
+    const day = currentDayNumber(); const d = getDay(day);
+    const snapshot = {
+      workouts: `${(d.exercise1?1:0)+(d.exercise2?1:0)}/2`,
+      workoutsDone: d.exercise1 && d.exercise2,
+      nutrition: d.nutrition, wellness: d.wellness, wellnessType: d.wellness_type,
+      reading: d.reading,
+      big3Done: (d.big3||[]).filter(t => t.done && t.text).length,
+      water: d.water||0, waterGoal: state.profile.water_goal_cups
+    };
+    const { error } = await sb.from('posts').insert({
+      user_id: state.session.user.id, cohort_id: state.cohort.id,
+      day_num: day, date: d.date, pct: dayCompletionPct(d), snapshot
+    });
+    if (error) return toast(error.message, true);
+    toast('Posted'); await loadPosts(); render();
+  }
+  async function deletePost(id) {
+    if (!confirm('Delete this post?')) return;
+    await sb.from('posts').delete().eq('id', id);
+    await loadPosts(); render();
+  }
+  async function toggleReaction(postId, emoji) {
+    const reactions = state.reactionsByPost[postId] || [];
+    const mine = reactions.find(r => r.user_id === state.session.user.id && r.emoji === emoji);
+    if (mine) {
+      await sb.from('reactions').delete().eq('post_id', postId).eq('user_id', state.session.user.id).eq('emoji', emoji);
+    } else {
+      await sb.from('reactions').insert({ post_id: postId, user_id: state.session.user.id, emoji });
+    }
+    await loadReactionsAndComments(); render();
+  }
+  function toggleComments(postId) { state.openComments[postId] = !state.openComments[postId]; render(); }
+  async function submitComment(postId) {
+    const input = document.getElementById('cinput-' + postId);
+    const body = input.value.trim(); if (!body) return;
+    input.value = '';
+    const { error } = await sb.from('comments').insert({ post_id: postId, user_id: state.session.user.id, body });
+    if (error) return toast(error.message, true);
+    await loadReactionsAndComments(); render();
+  }
+  async function deleteComment(id) {
+    await sb.from('comments').delete().eq('id', id);
+    await loadReactionsAndComments(); render();
+  }
+
+  /* ===== Profile setup actions ===== */
+  function adjustWaterGoal(d) {
+    const el = document.getElementById('s-water');
+    let v = parseInt(el.textContent, 10) + d;
+    v = Math.max(4, Math.min(20, v)); el.textContent = v;
+  }
+  async function saveProfileSetup() {
+    const callsign = document.getElementById('s-callsign').value.trim();
+    const nutrition = document.getElementById('s-nutrition').value.trim();
+    const water = parseInt(document.getElementById('s-water').textContent, 10);
+    if (!callsign) return toast('Callsign required');
+    if (!nutrition) return toast('Nutrition plan required');
+    const { error } = await sb.from('profiles').update({
+      callsign, nutrition_plan: nutrition, water_goal_cups: water
+    }).eq('id', state.session.user.id);
+    if (error) {
+      if (error.message.includes('duplicate') || error.code === '23505') return toast('Callsign already taken');
+      return toast(error.message, true);
+    }
+    await loadProfile(); render();
+  }
+  async function handleJoinCohort() {
+    const code = document.getElementById('cohort-code').value.trim().toUpperCase();
+    if (code.length < 4) return toast('Enter the invite code');
+    const { data, error } = await sb.rpc('join_cohort_by_code', { p_code: code });
+    if (error) return toast(error.message, true);
+    await loadProfile(); await loadCohort();
+    if (!state.profile.start_date) renderStartDateSetup();
+    else { await loadEverything(); render(); }
+  }
+  async function handleCreateCohort() {
+    const name = document.getElementById('cohort-name').value.trim();
+    if (!name) return toast('Cohort name required');
+    const { data, error } = await sb.rpc('create_cohort', { p_name: name });
+    if (error) return toast(error.message, true);
+    await loadProfile(); await loadCohort();
+    toast('Cohort created: ' + (data && data[0]?.invite_code || ''));
+    if (!state.profile.start_date) renderStartDateSetup();
+    else { await loadEverything(); render(); }
+  }
+  async function handleStartChallenge() {
+    const d = document.getElementById('start-date').value;
+    if (!d) return toast('Pick a start date');
+    await syncProfile({ start_date: d });
+    await loadEverything(); render();
+  }
+  async function handleSignIn() {
+    const email = document.getElementById('auth-email').value.trim();
+    if (!email || !email.includes('@')) return toast('Enter a valid email');
+    if (await sendMagicLink(email)) renderMagicSent(email);
+  }
+
+  /* ===== Header + Nav + Master render ===== */
+  function render() {
+    if (!state.session) return renderAuth();
+    if (!state.profile || !state.profile.callsign || state.profile.callsign.startsWith('Recruit-') || !state.profile.nutrition_plan) {
+      return renderProfileSetup();
+    }
+    if (!state.profile.active_cohort_id || !state.cohort) return renderCohortSetup();
+    if (!state.profile.start_date) return renderStartDateSetup();
+
+    const app = document.getElementById('app');
+    app.innerHTML = `
+      <header class="app-header">
+        <h1><span class="brand-mark">75</span> Iron 75</h1>
+        <div class="header-meta">
+          ${state.online ? '' : '<span class="pill warn">offline</span>'}
+          <span class="pill">${escapeHtml(state.profile.callsign)}</span>
+          <button class="x-btn" onclick="signOut()" title="Sign out" style="color:var(--text-mut);padding:2px 6px">⎋</button>
+        </div>
+      </header>
+      <main class="screen">
+        ${state.view === 'today' ? renderToday() : ''}
+        ${state.view === 'progress' ? renderProgress() : ''}
+        ${state.view === 'weekly' ? renderWeekly() : ''}
+        ${state.view === 'leaderboard' ? renderLeaderboard() : ''}
+        ${state.view === 'feed' ? renderFeed() : ''}
+      </main>
+      <nav class="tab-bar">
+        ${tabBtn('today', '🎯', 'Today')}
+        ${tabBtn('progress', '📊', 'Progress')}
+        ${tabBtn('weekly', '🗓', 'Weekly')}
+        ${tabBtn('leaderboard', '🏆', 'Crew')}
+        ${tabBtn('feed', '💬', 'Feed')}
+      </nav>
+    `;
+  }
+  function tabBtn(k, i, l) {
+    return `<button class="tab-btn ${state.view===k?'active':''}" onclick="setView('${k}')">
+      <span class="tab-icon">${i}</span><span>${l}</span></button>`;
+  }
+  function setView(v) { state.view = v; render(); window.scrollTo(0,0); }
+
+  /* ===== Toast ===== */
+  let toastTimer = null;
+  function toast(msg, isError) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    t.classList.toggle('error', !!isError);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  /* ===== Online status ===== */
+  window.addEventListener('online', () => { state.online = true; render(); loadEverything(); });
+  window.addEventListener('offline', () => { state.online = false; render(); });
+
+  /* ===== Boot ===== */
+  loadCache();
+  sb.auth.getSession().then(async ({ data: { session } }) => {
+    state.session = session;
+    if (session) { await loadEverything(); }
+    render();
+  });
+  sb.auth.onAuthStateChange(async (event, session) => {
+    state.session = session;
+    if (session) await loadEverything();
+    else { state.profile = null; state.cohort = null; unsubscribeAll(); }
+    render();
+  });
+
+  /* ===== Expose globals ===== */
+  Object.assign(window, {
+    handleSignIn, signOut, renderAuth, adjustWaterGoal, saveProfileSetup,
+    handleJoinCohort, handleCreateCohort, handleStartChallenge,
+    togglePillar, toggleExercise, setWellnessType, toggleBig3, setBig3Text, setWater,
+    markDayComplete, dismissRestart, restartChallenge, setWeek, setReflect,
+    addGrowth, removeGrowth, toggleMission, postCheckIn, deletePost,
+    toggleReaction, toggleComments, submitComment, deleteComment,
+    setView, copyInvite
+  });
+
+  /* ===== Service worker ===== */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+  }
+  </script>
+</body>
+</html>
